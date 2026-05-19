@@ -36,6 +36,8 @@ export const chat = pgTable("Chat", {
   visibility: varchar("visibility", { enum: ["public", "private"] })
     .notNull()
     .default("private"),
+  totalInputTokens: integer("totalInputTokens").notNull().default(0),
+  totalOutputTokens: integer("totalOutputTokens").notNull().default(0),
 });
 
 export type Chat = InferSelectModel<typeof chat>;

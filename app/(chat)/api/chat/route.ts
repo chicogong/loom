@@ -29,6 +29,7 @@ import { requestSuggestions } from "@/lib/ai/tools/request-suggestions";
 import { updateDocument } from "@/lib/ai/tools/update-document";
 import { isProductionEnvironment } from "@/lib/constants";
 import {
+  addChatTokenUsage,
   createStreamId,
   deleteChatById,
   getChatById,
@@ -158,6 +159,18 @@ export async function POST(request: Request) {
       ];
     }
 
+    // Bound context cost on long chats: only send the model recent history.
+    // Trim by whole messages, and make the window start on a user message.
+    const MAX_CONTEXT_MESSAGES = 40;
+    if (!isToolApprovalFlow && uiMessages.length > MAX_CONTEXT_MESSAGES) {
+      let trimmed = uiMessages.slice(-MAX_CONTEXT_MESSAGES);
+      const firstUser = trimmed.findIndex((m) => m.role === "user");
+      if (firstUser > 0) {
+        trimmed = trimmed.slice(firstUser);
+      }
+      uiMessages = trimmed;
+    }
+
     const { longitude, latitude, city, country } = geolocation(request);
 
     const requestHints: RequestHints = {
@@ -209,6 +222,15 @@ export async function POST(request: Request) {
           messages: modelMessages,
           abortSignal: llmAbort.signal,
           onChunk: () => clearTimeout(ttftTimer),
+          onFinish: ({ totalUsage }) => {
+            clearTimeout(ttftTimer);
+            // Non-blocking telemetry — addChatTokenUsage self-handles errors.
+            addChatTokenUsage({
+              chatId: id,
+              inputTokens: totalUsage?.inputTokens ?? 0,
+              outputTokens: totalUsage?.outputTokens ?? 0,
+            });
+          },
           stopWhen: stepCountIs(5),
           experimental_activeTools:
             isReasoningModel && !supportsTools

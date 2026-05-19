@@ -11,6 +11,7 @@ import {
   inArray,
   lt,
   type SQL,
+  sql,
 } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -740,6 +741,28 @@ export async function createImageArtifact({
       "bad_request:database",
       "Failed to create image artifact"
     );
+  }
+}
+
+export async function addChatTokenUsage({
+  chatId,
+  inputTokens,
+  outputTokens,
+}: {
+  chatId: string;
+  inputTokens: number;
+  outputTokens: number;
+}) {
+  try {
+    await db
+      .update(chat)
+      .set({
+        totalInputTokens: sql`${chat.totalInputTokens} + ${inputTokens}`,
+        totalOutputTokens: sql`${chat.totalOutputTokens} + ${outputTokens}`,
+      })
+      .where(eq(chat.id, chatId));
+  } catch (_error) {
+    // Token stats are telemetry — never fail the chat over them.
   }
 }
 
