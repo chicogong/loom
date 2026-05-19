@@ -69,14 +69,19 @@ export const {
         return { ...user, type: "regular" };
       },
     }),
-    Credentials({
-      id: "guest",
-      credentials: {},
-      async authorize() {
-        const [guestUser] = await createGuestUser();
-        return { ...guestUser, type: "guest" };
-      },
-    }),
+    // Guest auto-login is disabled in private-tool mode (ACCESS_CODE set).
+    ...(process.env.ACCESS_CODE
+      ? []
+      : [
+          Credentials({
+            id: "guest",
+            credentials: {},
+            async authorize() {
+              const [guestUser] = await createGuestUser();
+              return { ...guestUser, type: "guest" };
+            },
+          }),
+        ]),
   ],
   callbacks: {
     jwt({ token, user }) {

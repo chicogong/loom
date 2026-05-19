@@ -48,6 +48,7 @@ export type RegisterActionState = {
     | "success"
     | "failed"
     | "user_exists"
+    | "invalid_code"
     | "invalid_data";
 };
 
@@ -56,6 +57,12 @@ export const register = async (
   formData: FormData
 ): Promise<RegisterActionState> => {
   try {
+    // Private-tool gate: when ACCESS_CODE is set, registration requires it.
+    const accessCode = process.env.ACCESS_CODE;
+    if (accessCode && formData.get("accessCode") !== accessCode) {
+      return { status: "invalid_code" };
+    }
+
     const validatedData = authFormSchema.parse({
       email: formData.get("email"),
       password: formData.get("password"),

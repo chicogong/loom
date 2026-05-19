@@ -7,12 +7,14 @@ export function AuthForm({
   action,
   children,
   defaultEmail = "",
+  showAccessCode = false,
 }: {
   action: NonNullable<
     string | ((formData: FormData) => void | Promise<void>) | undefined
   >;
   children: React.ReactNode;
   defaultEmail?: string;
+  showAccessCode?: boolean;
 }) {
   return (
     <Form action={action} className="flex flex-col gap-4">
@@ -46,6 +48,24 @@ export function AuthForm({
           type="password"
         />
       </div>
+
+      {showAccessCode && (
+        <div className="flex flex-col gap-2">
+          <Label
+            className="font-normal text-muted-foreground"
+            htmlFor="accessCode"
+          >
+            Access code
+          </Label>
+          <Input
+            className="h-10 rounded-lg border-border/50 bg-muted/50 text-sm transition-colors focus:border-foreground/20 focus:bg-muted"
+            id="accessCode"
+            name="accessCode"
+            placeholder="Invite-only — leave blank if not required"
+            type="text"
+          />
+        </div>
+      )}
 
       {children}
     </Form>

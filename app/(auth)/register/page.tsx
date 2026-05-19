@@ -32,6 +32,11 @@ export default function Page() {
         type: "error",
         description: "Failed validating your submission!",
       });
+    } else if (state.status === "invalid_code") {
+      toast({
+        type: "error",
+        description: "Invalid or missing access code.",
+      });
     } else if (state.status === "success") {
       toast({ type: "success", description: "Account created!" });
       setIsSuccessful(true);
@@ -49,7 +54,8 @@ export default function Page() {
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Create account</h1>
       <p className="text-sm text-muted-foreground">Get started for free</p>
-      <AuthForm action={handleSubmit} defaultEmail={email}>
+      <AuthForm action={handleSubmit} defaultEmail={email} showAccessCode>
+
         <SubmitButton isSuccessful={isSuccessful}>Sign up</SubmitButton>
         <p className="text-center text-[13px] text-muted-foreground">
           {"Have an account? "}

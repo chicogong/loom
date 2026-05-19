@@ -21,7 +21,18 @@ export async function proxy(request: NextRequest) {
 
   const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
+  // Private-tool mode: when ACCESS_CODE is set, there is no auto-guest —
+  // visitors must sign in or register (registration requires the code).
+  const accessGated = Boolean(process.env.ACCESS_CODE);
+
   if (!token) {
+    if (accessGated) {
+      if (pathname === "/login" || pathname === "/register") {
+        return NextResponse.next();
+      }
+      return NextResponse.redirect(new URL(`${base}/login`, request.url));
+    }
+
     const redirectUrl = encodeURIComponent(new URL(request.url).pathname);
 
     return NextResponse.redirect(
