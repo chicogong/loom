@@ -21,8 +21,12 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
   },
-  // Playwright must run as a real Node module, not be bundled by Turbopack.
-  serverExternalPackages: ["playwright", "playwright-core"],
+  // Browser-automation packages must run as real Node modules, not be bundled.
+  serverExternalPackages: [
+    "playwright",
+    "playwright-core",
+    "@sparticuz/chromium",
+  ],
   cacheComponents: true,
   devIndicators: false,
   poweredByHeader: false,
