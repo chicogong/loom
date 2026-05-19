@@ -1,71 +1,98 @@
-<a href="https://chatbot.ai-sdk.dev/demo">
-  <img alt="Chatbot" src="app/(chat)/opengraph-image.png">
-  <h1 align="center">Chatbot</h1>
-</a>
+# loom
 
-<p align="center">
-    Chatbot (formerly AI Chatbot) is a free, open-source template built with Next.js and the AI SDK that helps you quickly build powerful chatbot applications.
-</p>
+多模态 AI 对话产品 —— 在对话中生成 **HTML 网页**、**故事/长文本**、**语音(TTS)**,并能把生成的网页**转成图片**。
 
-<p align="center">
-  <a href="https://chatbot.ai-sdk.dev/docs"><strong>Read Docs</strong></a> ·
-  <a href="#features"><strong>Features</strong></a> ·
-  <a href="#model-providers"><strong>Model Providers</strong></a> ·
-  <a href="#deploy-your-own"><strong>Deploy Your Own</strong></a> ·
-  <a href="#running-locally"><strong>Running locally</strong></a>
-</p>
-<br/>
+基于 [`vercel/ai-chatbot`](https://github.com/vercel/ai-chatbot) 模板(Next.js 16 / AI SDK 6 / Drizzle / Auth.js v5)扩展而成。
 
-## Features
+---
 
-- [Next.js](https://nextjs.org) App Router
-  - Advanced routing for seamless navigation and performance
-  - React Server Components (RSCs) and Server Actions for server-side rendering and increased performance
-- [AI SDK](https://ai-sdk.dev/docs/introduction)
-  - Unified API for generating text, structured objects, and tool calls with LLMs
-  - Hooks for building dynamic chat and generative user interfaces
-  - Supports OpenAI, Anthropic, Google, xAI, and other model providers via AI Gateway
-- [shadcn/ui](https://ui.shadcn.com)
-  - Styling with [Tailwind CSS](https://tailwindcss.com)
-  - Component primitives from [Radix UI](https://radix-ui.com) for accessibility and flexibility
-- Data Persistence
-  - [Neon Serverless Postgres](https://vercel.com/marketplace/neon) for saving chat history and user data
-  - [Vercel Blob](https://vercel.com/storage/blob) for efficient file storage
-- [Auth.js](https://authjs.dev)
-  - Simple and secure authentication
+## 功能
 
-## Model Providers
+| 能力 | 说明 |
+|---|---|
+| 多轮对话 | 流式输出,默认模型 Claude Sonnet 4.6 |
+| HTML 生成 | 生成完整 HTML,在沙箱 iframe 中实时渲染(Preview / Code 切换) |
+| 故事 / 长文本 | text artifact |
+| 语音合成 | `generateAudio` 工具 → Azure Speech → 内置播放器 |
+| HTML 转图片 | `htmlToImage` 工具 → 本地 Playwright 截图 → PNG 可下载 |
 
-This template uses the [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) to access multiple AI models through a unified interface. Models are configured in `lib/ai/models.ts` with per-model provider routing. Included models: Mistral, Moonshot, DeepSeek, OpenAI, and xAI.
+---
 
-### AI Gateway Authentication
+## 本地运行
 
-**For Vercel deployments**: Authentication is handled automatically via OIDC tokens.
-
-**For non-Vercel deployments**: You need to provide an AI Gateway API key by setting the `AI_GATEWAY_API_KEY` environment variable in your `.env.local` file.
-
-With the [AI SDK](https://ai-sdk.dev/docs/introduction), you can also switch to direct LLM providers like [OpenAI](https://openai.com), [Anthropic](https://anthropic.com), [Cohere](https://cohere.com/), and [many more](https://ai-sdk.dev/providers/ai-sdk-providers) with just a few lines of code.
-
-## Deploy Your Own
-
-You can deploy your own version of Chatbot to Vercel with one click:
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/templates/next.js/chatbot)
-
-## Running locally
-
-You will need to use the environment variables [defined in `.env.example`](.env.example) to run Chatbot. It's recommended you use [Vercel Environment Variables](https://vercel.com/docs/projects/environment-variables) for this, but a `.env` file is all that is necessary.
-
-> Note: You should not commit your `.env` file or it will expose secrets that will allow others to control access to your various AI and authentication provider accounts.
-
-1. Install Vercel CLI: `npm i -g vercel`
-2. Link local instance with Vercel and GitHub accounts (creates `.vercel` directory): `vercel link`
-3. Download your environment variables: `vercel env pull`
+**前置**:Node ≥ 20、pnpm、Docker(跑本地 Postgres)。
 
 ```bash
+# 1. 安装依赖
 pnpm install
-pnpm db:migrate # Setup database or apply latest database changes
-pnpm dev
+
+# 2. 安装 Playwright 浏览器(HTML 转图片需要)
+npx playwright install chromium
+
+# 3. 启动本地 Postgres
+docker run -d --name loom-pg \
+  -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=loom \
+  -p 5433:5432 postgres:17-alpine
+
+# 4. 配置环境变量
+cp .env.example .env.local      # 然后填入下表的值
+
+# 5. 跑数据库迁移
+pnpm db:migrate
+
+# 6. 启动开发服务器
+pnpm dev                        # 默认 http://localhost:3000
 ```
 
-Your app template should now be running on [localhost:3000](http://localhost:3000).
+> 端口被占用时:`PORT=3001 pnpm dev`。
+
+## 环境变量(`.env.local`)
+
+| 变量 | 必需 | 说明 |
+|---|---|---|
+| `AUTH_SECRET` | ✅ | 会话加密密钥,生成:`openssl rand -base64 32` |
+| `POSTGRES_URL` | ✅ | Postgres 连接串(本地 docker 或 Neon) |
+| `AIBERM_API_KEY` | ✅ | LLM 网关 key(OpenAI 兼容,见 `lib/ai/providers.ts`) |
+| `AZURE_SPEECH_KEY` | TTS 需要 | Azure 语音服务 key |
+| `AZURE_SPEECH_REGION` | TTS 需要 | 如 `japaneast` |
+| `REDIS_URL` | 可选 | resumable streams,留空则关闭 |
+| `BLOB_READ_WRITE_TOKEN` | 可选 | 文件上传 |
+| `ACCESS_CODE` | 可选 | **私有门禁**:设了值则关闭访客登录、注册需邀请码;留空 = 开放 |
+
+## 常用命令
+
+```bash
+pnpm dev            # 开发服务器
+pnpm build          # 生产构建
+pnpm db:generate    # 改了 schema 后生成迁移
+pnpm db:migrate     # 应用迁移
+```
+
+---
+
+## 部署(Vercel)
+
+1. 推到 GitHub,在 Vercel 导入仓库。
+2. 数据库用 [Neon](https://neon.tech) 等 serverless Postgres,把连接串填 `POSTGRES_URL`。
+3. 在 Vercel **Settings → Environment Variables** 配齐上表变量。
+4. **设 `ACCESS_CODE`** —— 把它当邀请码发给受邀用户(私有工具模式)。
+
+## 已知限制
+
+- **HTML 转图片**目前用本地 Playwright,Vercel serverless 环境需改用 `@sparticuz/chromium` + `playwright-core` 才能跑。
+- 音频/图片暂以 base64 存在数据库、经鉴权路由提供;量大时应迁到对象存储 + 签名 URL。
+- LLM 网关偶发超时;路由已加首-token 超时兜底,但根治需更稳定的 key。
+- 自动化测试套件(`tests/`)未随改动更新。
+
+---
+
+## 项目结构(loom 扩展部分)
+
+```
+artifacts/html/           HTML artifact(服务端生成 + 客户端 iframe 预览)
+lib/ai/tts/azure.ts       Azure 文字转语音
+lib/ai/screenshot/        Playwright HTML→PNG 渲染
+lib/ai/tools/             generate-audio / html-to-image 工具
+app/(chat)/api/audio/     音频生成与播放路由
+app/(chat)/api/image/     截图文件路由
+```
