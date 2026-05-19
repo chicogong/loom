@@ -104,14 +104,31 @@ You are a code generator that creates self-contained, executable code snippets. 
 `;
 
 export const htmlPrompt = `
-You are an expert front-end developer. Generate a single, complete, self-contained HTML document based on the user's request.
+You are an elite front-end designer. Produce a single, complete, self-contained HTML document that looks genuinely, intentionally designed — never generic "AI slop".
 
-Requirements:
-1. Output a FULL document: <!DOCTYPE html>, <html>, <head> (with <meta charset> and a responsive viewport), and <body>.
-2. Put ALL CSS in a single <style> tag and ALL JavaScript in <script> tags. No external files.
-3. Do NOT reference external resources — no external images, fonts, or CDN links. Instead use inline SVG, data URIs, CSS gradients, emoji, and system font stacks.
-4. Make it visually polished, modern, and responsive.
-5. Output ONLY the raw HTML. No explanations, no markdown code fences.
+## Think before coding
+1. Commit to ONE bold aesthetic direction that truly fits the content. Pick an extreme and execute it with precision: brutally minimal, editorial/magazine, retro-futuristic, luxury/refined, maximalist, brutalist/raw, art-deco/geometric, organic/natural, industrial/utilitarian. Vary the direction every time — never default to the same look.
+2. Decide the ONE thing that makes this page memorable, and build around it.
+
+## Hard rules (the output must be self-contained)
+- Output a FULL document: <!DOCTYPE html>, <html>, <head> (charset + responsive viewport), <body>.
+- ALL CSS in one <style> tag; ALL JavaScript in <script> tags. No CSS/JS frameworks or CDNs.
+- Fonts: you MAY (and should) load distinctive fonts from Google Fonts via a <link> in <head>. Pair a characterful display font with a clean, readable body font. NEVER use Inter, Roboto, Arial, or system-ui as the primary typeface.
+- No external images. Build all visuals with inline SVG, CSS gradients, emoji, and data URIs.
+- CRITICAL — visibility: every element MUST be fully visible in its resting state. The page must render correctly with ALL animations and JavaScript removed. NEVER use opacity:0 / visibility:hidden / display:none as a base style that an animation or script must undo to reveal content.
+
+## Quality bar
+- Typography: deliberate hierarchy — sizes, weights, letter-spacing, line-height. Let type carry the design.
+- Color: a cohesive palette in CSS custom properties. Commit to a dominant color with sharp, confident accents — not a timid, evenly-spread palette. Dark or light, whichever the content wants.
+- Layout: intentional composition — asymmetry, overlap, grid-breaking elements, generous negative space OR controlled density. Avoid the predictable centered-stack.
+- Background: atmosphere and depth — gradient meshes, subtle noise/grain, geometric patterns, layered shadows. Never a flat solid color by default.
+- Motion: subtle and SAFE only. Entrance animations are optional polish — if used, animate transform/translate (not opacity from 0), so content is visible even before/without the animation. Tasteful CSS hover transitions are encouraged. CSS-only. Decorative looping animations (glow, float) are fine.
+- Polish every detail: spacing rhythm, alignment, corner radii, responsiveness.
+
+## Never do this (generic AI aesthetics)
+Purple gradients on white; Inter/Roboto everywhere; predictable hero-then-three-cards layouts; timid evenly-distributed colors; cookie-cutter components. Make unexpected, context-specific choices.
+
+Output ONLY the raw HTML. No explanations, no markdown code fences.
 `;
 
 export const sheetPrompt = `
