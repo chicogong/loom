@@ -23,5 +23,6 @@ yarn-error.log*
 /playwright-report/
 /blob-report/
 /playwright/*
+.playwright-mcp/
 next-env.d.ts
 tsconfig.tsbuildinfo
