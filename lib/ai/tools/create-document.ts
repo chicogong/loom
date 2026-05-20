@@ -66,13 +66,24 @@ export const createDocument = ({
         throw new Error(`No document handler found for kind: ${kind}`);
       }
 
-      await documentHandler.onCreateDocument({
-        id,
-        title,
-        dataStream,
-        session,
-        modelId,
-      });
+      try {
+        await documentHandler.onCreateDocument({
+          id,
+          title,
+          dataStream,
+          session,
+          modelId,
+        });
+      } catch (error) {
+        // Always emit data-finish so the artifact panel leaves the
+        // "Generating…" state, then return an error the model can relay.
+        dataStream.write({ type: "data-finish", data: null, transient: true });
+        return {
+          error: `Failed to generate the ${kind} artifact${
+            error instanceof Error ? `: ${error.message}` : ""
+          }. Tell the user generation timed out and to try again.`,
+        };
+      }
 
       dataStream.write({ type: "data-finish", data: null, transient: true });
 

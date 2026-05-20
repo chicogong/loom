@@ -54,13 +54,22 @@ export const updateDocument = ({
         throw new Error(`No document handler found for kind: ${document.kind}`);
       }
 
-      await documentHandler.onUpdateDocument({
-        document,
-        description,
-        dataStream,
-        session,
-        modelId,
-      });
+      try {
+        await documentHandler.onUpdateDocument({
+          document,
+          description,
+          dataStream,
+          session,
+          modelId,
+        });
+      } catch (error) {
+        dataStream.write({ type: "data-finish", data: null, transient: true });
+        return {
+          error: `Failed to update the ${document.kind} artifact${
+            error instanceof Error ? `: ${error.message}` : ""
+          }. Tell the user the update timed out and to try again.`,
+        };
+      }
 
       dataStream.write({ type: "data-finish", data: null, transient: true });
 

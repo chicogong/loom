@@ -1,4 +1,6 @@
-export const DEFAULT_CHAT_MODEL = "anthropic/claude-sonnet-4.6";
+// Note: claude-sonnet-4.6 via the AIBERM gateway is broken — it streams only
+// reasoning tokens and never emits answer text. Sonnet 4.5 works reliably.
+export const DEFAULT_CHAT_MODEL = "anthropic/claude-sonnet-4.5";
 
 export type ModelCapabilities = {
   tools: boolean;
@@ -19,8 +21,8 @@ export type ChatModel = {
 // All ids are AIBERM gateway model slugs (https://aiberm.com/v1/models).
 export const chatModels: ChatModel[] = [
   {
-    id: "anthropic/claude-sonnet-4.6",
-    name: "Claude Sonnet 4.6",
+    id: "anthropic/claude-sonnet-4.5",
+    name: "Claude Sonnet 4.5",
     provider: "anthropic",
     description: "Anthropic flagship — strong at code, HTML and long-form writing",
     capabilities: { tools: true, vision: true, reasoning: false },

@@ -48,7 +48,9 @@ import { convertToUIMessages, generateUUID } from "@/lib/utils";
 import { generateTitleFromUserMessage } from "../../actions";
 import { type PostRequestBody, postRequestBodySchema } from "./schema";
 
-export const maxDuration = 60;
+// Artifact generation (a full HTML page is several thousand tokens) routinely
+// runs past 60s. 300s is the Hobby plan ceiling with Fluid Compute.
+export const maxDuration = 300;
 
 function getStreamContext() {
   try {

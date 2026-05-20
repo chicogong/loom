@@ -27,6 +27,17 @@ const nextConfig: NextConfig = {
     "playwright-core",
     "@sparticuz/chromium",
   ],
+  // playwright-core reads browsers.json via fs at runtime; Vercel's file tracer
+  // misses it. Include the real file (pnpm's .pnpm path, not the symlink — a
+  // symlinked dir glob produces an invalid deployment package).
+  outputFileTracingIncludes: {
+    "/api/chat": [
+      "./node_modules/.pnpm/playwright-core@1.60.0/node_modules/playwright-core/browsers.json",
+      // @sparticuz/chromium ships the headless Chromium binary as data files
+      // under bin/ — the tracer misses them (loaded via fs path, not require).
+      "./node_modules/.pnpm/@sparticuz+chromium@148.0.0/node_modules/@sparticuz/chromium/bin/**/*",
+    ],
+  },
   cacheComponents: true,
   devIndicators: false,
   poweredByHeader: false,

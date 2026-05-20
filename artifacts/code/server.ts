@@ -1,4 +1,4 @@
-import { streamText } from "ai";
+import { streamArtifactText } from "@/lib/ai/artifact-stream";
 import { codePrompt, updateDocumentPrompt } from "@/lib/ai/prompts";
 import { getLanguageModel } from "@/lib/ai/providers";
 import { createDocumentHandler } from "@/lib/artifacts/server";
@@ -15,21 +15,17 @@ export const codeDocumentHandler = createDocumentHandler<"code">({
   onCreateDocument: async ({ title, dataStream, modelId }) => {
     let draftContent = "";
 
-    const { fullStream } = streamText({
+    for await (const text of streamArtifactText({
       model: getLanguageModel(modelId),
       system: `${codePrompt}\n\nOutput ONLY the code. No explanations, no markdown fences, no wrapping.`,
       prompt: title,
-    });
-
-    for await (const delta of fullStream) {
-      if (delta.type === "text-delta") {
-        draftContent += delta.text;
-        dataStream.write({
-          type: "data-codeDelta",
-          data: stripFences(draftContent),
-          transient: true,
-        });
-      }
+    })) {
+      draftContent += text;
+      dataStream.write({
+        type: "data-codeDelta",
+        data: stripFences(draftContent),
+        transient: true,
+      });
     }
 
     return stripFences(draftContent);
@@ -37,21 +33,17 @@ export const codeDocumentHandler = createDocumentHandler<"code">({
   onUpdateDocument: async ({ document, description, dataStream, modelId }) => {
     let draftContent = "";
 
-    const { fullStream } = streamText({
+    for await (const text of streamArtifactText({
       model: getLanguageModel(modelId),
       system: `${updateDocumentPrompt(document.content, "code")}\n\nOutput ONLY the complete updated code. No explanations, no markdown fences, no wrapping.`,
       prompt: description,
-    });
-
-    for await (const delta of fullStream) {
-      if (delta.type === "text-delta") {
-        draftContent += delta.text;
-        dataStream.write({
-          type: "data-codeDelta",
-          data: stripFences(draftContent),
-          transient: true,
-        });
-      }
+    })) {
+      draftContent += text;
+      dataStream.write({
+        type: "data-codeDelta",
+        data: stripFences(draftContent),
+        transient: true,
+      });
     }
 
     return stripFences(draftContent);
