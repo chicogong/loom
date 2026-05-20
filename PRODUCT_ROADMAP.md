@@ -21,10 +21,11 @@ loom = 对话式多模态创作工具 —— 一句话生成网页 / 海报 / �
 
 **已完成(MVP)** — Phase 0–4 + 设计升级:对话、HTML/故事生成、TTS、HTML 转图、加固(限流/超时/token 统计)、ACCESS_CODE 门禁。`pnpm build` 通过。
 
-### P5 — 部署就绪(~1–2 天)
-- HTML 转图改造为 serverless 兼容(`@sparticuz/chromium` + `playwright-core`)
-- 部署 Vercel + Neon Postgres,配置环境变量
-- **产物**:loom 真正在线、有公网地址 —— 这是一切的前提
+### ✅ P5 — 部署就绪(已完成,2026-05-19)
+- HTML 转图改造为 serverless 兼容(`@sparticuz/chromium` + `playwright-core`,通过 `outputFileTracingIncludes` 把 `browsers.json` 与 chromium 二进制打进函数包)
+- 部署 Vercel + Neon Postgres,域名 **https://loom.aimake.cc**(Cloudflare DNS + Vercel 自动 SSL)
+- 修了一个严重 bug:`claude-sonnet-4.6` 经 AIBERM 网关只产 reasoning、不产正文 → 默认改 4.5,并加 30s 首-token 超时守卫
+- **产物**:loom 真正在线。
 
 ### P6 — 分享(~2–3 天)
 - 公开分享页 `/p/[documentId]` —— 免登录,任何人可打开查看生成的网页
@@ -64,10 +65,10 @@ loom = 对话式多模态创作工具 —— 一句话生成网页 / 海报 / �
 
 ## 五、待你拍板
 
-1. **部署**:平台用 Vercel?数据库用 Neon?有没有域名?
+1. ~~**部署**:平台用 Vercel?数据库用 Neon?有没有域名?~~ ✅ 已敲定:Vercel + Neon + loom.aimake.cc
 2. **公开期接入**:P8 走 BYOK,还是先只保留邀请码、暂不公开?
-3. **优先级**:建议顺序 P5 → P6 → P7 → P8(先上线,再分享,再模板,再开放)。认可吗?
+3. **优先级**:建议下一步 P6 → P7 → P8(分享 → 模板 → BYOK)。认可吗?
 
 ---
 
-文档版本:v1 · 现状:MVP 完成,待启动 P5
+文档版本:v2 · 现状:P5 已上线,待启动 P6

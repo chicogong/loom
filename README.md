@@ -10,7 +10,7 @@
 
 | 能力 | 说明 |
 |---|---|
-| 多轮对话 | 流式输出,默认模型 Claude Sonnet 4.6 |
+| 多轮对话 | 流式输出,默认模型 Claude Sonnet 4.5 |
 | HTML 生成 | 生成完整 HTML,在沙箱 iframe 中实时渲染(Preview / Code 切换) |
 | 故事 / 长文本 | text artifact |
 | 语音合成 | `generateAudio` 工具 → Azure Speech → 内置播放器 |
@@ -72,16 +72,20 @@ pnpm db:migrate     # 应用迁移
 
 ## 部署(Vercel)
 
+线上地址:**https://loom.aimake.cc**
+
 1. 推到 GitHub,在 Vercel 导入仓库。
 2. 数据库用 [Neon](https://neon.tech) 等 serverless Postgres,把连接串填 `POSTGRES_URL`。
 3. 在 Vercel **Settings → Environment Variables** 配齐上表变量。
 4. **设 `ACCESS_CODE`** —— 把它当邀请码发给受邀用户(私有工具模式)。
 
+> **git 提交者邮箱必须能匹配到一个 GitHub 账号**(`git config user.email` 用 GitHub 上 verified 的邮箱),否则 Vercel 会拒绝部署。
+
 ## 已知限制
 
-- **HTML 转图片**目前用本地 Playwright,Vercel serverless 环境需改用 `@sparticuz/chromium` + `playwright-core` 才能跑。
 - 音频/图片暂以 base64 存在数据库、经鉴权路由提供;量大时应迁到对象存储 + 签名 URL。
 - LLM 网关偶发超时;路由已加首-token 超时兜底,但根治需更稳定的 key。
+- `claude-sonnet-4.6` 经 AIBERM 网关只产 reasoning token、不产正文 → 已默认改用 `claude-sonnet-4.5`(见 `lib/ai/models.ts`)。
 - 自动化测试套件(`tests/`)未随改动更新。
 
 ---
