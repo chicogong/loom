@@ -5,27 +5,23 @@ type StreamTextParams = Parameters<typeof streamText>[0];
 
 // The LLM gateway occasionally accepts a connection then never streams a
 // token. Without a guard the artifact hangs at "Generating…" until the
-// serverless function is killed. Abort if no token arrives in time.
-const TTFT_TIMEOUT_MS = 30_000;
+// serverless function is killed. Each attempt has its own time-to-first-token
+// budget; if it fires we abort and retry once with a wider window.
+const TTFT_TIMEOUTS_MS = [45_000, 75_000];
 
 function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-/**
- * Streams the text output of an artifact-generation LLM call with a
- * time-to-first-token guard. If no token arrives within 30s the call is
- * aborted and an error is thrown so the caller can surface it. Once streaming
- * starts the timer is cleared, so long generations run freely.
- */
-export async function* streamArtifactText(
-  params: StreamTextParams
+async function* attemptStream(
+  params: StreamTextParams,
+  ttftTimeoutMs: number
 ): AsyncGenerator<string> {
   const abort = new AbortController();
   let firstChunkSeen = false;
   const ttftTimer = setTimeout(() => {
     abort.abort(new Error("LLM did not respond in time"));
-  }, TTFT_TIMEOUT_MS);
+  }, ttftTimeoutMs);
 
   const { fullStream } = streamText({
     ...params,
@@ -56,4 +52,38 @@ export async function* streamArtifactText(
   if (!firstChunkSeen) {
     throw new Error("LLM did not respond in time");
   }
+}
+
+/**
+ * Streams the text output of an artifact-generation LLM call with a
+ * time-to-first-token guard and a single automatic retry. If no token arrives
+ * within the first attempt's window the call is aborted and retried once with
+ * a wider window. Retries only kick in before any token has been emitted —
+ * once streaming starts to the caller, we commit to that attempt and surface
+ * any subsequent failure.
+ */
+export async function* streamArtifactText(
+  params: StreamTextParams
+): AsyncGenerator<string> {
+  let lastError: unknown;
+  for (const timeoutMs of TTFT_TIMEOUTS_MS) {
+    let yielded = false;
+    try {
+      for await (const text of attemptStream(params, timeoutMs)) {
+        yielded = true;
+        yield text;
+      }
+      return;
+    } catch (err) {
+      // If we already streamed bytes to the caller, we can't safely restart —
+      // the consumer has accumulated partial output. Surface the failure.
+      if (yielded) {
+        throw err;
+      }
+      lastError = err;
+    }
+  }
+  throw lastError instanceof Error
+    ? lastError
+    : new Error("LLM did not respond in time");
 }
