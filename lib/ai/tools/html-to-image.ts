@@ -18,9 +18,7 @@ export const htmlToImage = ({ session, chatId }: HtmlToImageProps) =>
     description:
       "Render a previously created HTML artifact into a PNG image the user can download and share. Use after an HTML page exists and the user wants an image/screenshot of it. Pass the documentId returned by createDocument.",
     inputSchema: z.object({
-      documentId: z
-        .string()
-        .describe("The id of the HTML artifact to capture"),
+      documentId: z.string().describe("The id of the HTML artifact to capture"),
     }),
     execute: async ({ documentId }) => {
       if (!session?.user?.id) {

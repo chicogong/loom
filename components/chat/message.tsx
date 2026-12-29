@@ -12,12 +12,12 @@ import {
   ToolInput,
   ToolOutput,
 } from "../ai-elements/tool";
+import { AudioArtifactView } from "./audio-artifact";
 import { useDataStream } from "./data-stream-provider";
 import { DocumentToolResult } from "./document";
-import { AudioArtifactView } from "./audio-artifact";
 import { DocumentPreview } from "./document-preview";
-import { ImageArtifactView } from "./image-artifact";
 import { SparklesIcon } from "./icons";
+import { ImageArtifactView } from "./image-artifact";
 import { MessageActions } from "./message-actions";
 import { MessageReasoning } from "./message-reasoning";
 import { PreviewAttachment } from "./preview-attachment";
