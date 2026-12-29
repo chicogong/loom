@@ -58,7 +58,9 @@ async function ssmlToSpeech(text: string, voice: string): Promise<Buffer> {
   const key = process.env.AZURE_SPEECH_KEY;
   const region = process.env.AZURE_SPEECH_REGION;
   if (!(key && region)) {
-    throw new Error("AZURE_SPEECH_KEY / AZURE_SPEECH_REGION are not configured");
+    throw new Error(
+      "AZURE_SPEECH_KEY / AZURE_SPEECH_REGION are not configured"
+    );
   }
 
   const ssml = `<speak version="1.0" xml:lang="zh-CN"><voice xml:lang="zh-CN" name="${voice}">${escapeXml(
@@ -87,10 +89,7 @@ async function ssmlToSpeech(text: string, voice: string): Promise<Buffer> {
 }
 
 /** Synthesize arbitrary-length text to a single MP3 buffer. */
-export async function synthesize(
-  text: string,
-  voiceType = 0
-): Promise<Buffer> {
+export async function synthesize(text: string, voiceType = 0): Promise<Buffer> {
   const voice = VOICES[voiceType] ?? VOICES[0];
   const chunks = chunkText(text);
   if (chunks.length === 0) {
