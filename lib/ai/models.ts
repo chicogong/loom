@@ -24,7 +24,8 @@ export const chatModels: ChatModel[] = [
     id: "anthropic/claude-sonnet-4.5",
     name: "Claude Sonnet 4.5",
     provider: "anthropic",
-    description: "Anthropic flagship — strong at code, HTML and long-form writing",
+    description:
+      "Anthropic flagship — strong at code, HTML and long-form writing",
     capabilities: { tools: true, vision: true, reasoning: false },
   },
   {
@@ -52,10 +53,10 @@ export const titleModel = {
 };
 
 // Capabilities are declared statically alongside each model — no network call.
-export async function getCapabilities(): Promise<
-  Record<string, ModelCapabilities>
-> {
-  return Object.fromEntries(chatModels.map((m) => [m.id, m.capabilities]));
+export function getCapabilities(): Promise<Record<string, ModelCapabilities>> {
+  return Promise.resolve(
+    Object.fromEntries(chatModels.map((m) => [m.id, m.capabilities]))
+  );
 }
 
 export const isDemo = process.env.IS_DEMO === "1";
@@ -64,10 +65,8 @@ export type GatewayModelWithCapabilities = ChatModel & {
   capabilities: ModelCapabilities;
 };
 
-export async function getAllGatewayModels(): Promise<
-  GatewayModelWithCapabilities[]
-> {
-  return chatModels;
+export function getAllGatewayModels(): Promise<GatewayModelWithCapabilities[]> {
+  return Promise.resolve(chatModels);
 }
 
 export function getActiveModels(): ChatModel[] {
